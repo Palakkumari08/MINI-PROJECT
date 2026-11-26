@@ -54,3 +54,7 @@ checkpoints/
 # Generated test output
 clara_voice_test.wav
 .venv-indicf5/
+
+# Local user memory, reminders, and consented audio data
+data/
+

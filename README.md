@@ -47,24 +47,25 @@ Clara is planned as a modular pipeline:
 
 ### Current implementation status
 
-The Gemini dialogue-generation component has been integrated and tested. XTTS-v2 has also been tested separately for Hindi speech generation using a reference audio sample. The complete end-to-end pipeline has not yet been verified as an integrated application.
+The Gemini dialogue-generation component, lightweight text emotion detector, local conversational memory store, medicine and daily routine reminder manager, and Streamlit companion interface have been implemented and verified. XTTS-v2 has also been tested separately for Hindi speech generation using a reference audio sample, and `voice/synthesizer.py` safely integrates when XTTS-v2 is available in the environment.
 
 ## 5. Technologies Used
 
 | Technology | Purpose |
 |---|---|
 | Python | Main programming language |
+| Streamlit | Interactive, accessible companion & caregiver web interface |
 | Google Gemini API | AI-powered dialogue generation |
 | `google-genai` | Python SDK for Gemini |
 | Coqui XTTS-v2 | Multilingual text-to-speech and reference-voice conditioning |
 | PyTorch | Machine learning framework used by the speech engine |
 | `torchaudio` | Audio-related support for PyTorch |
 | FFmpeg | Audio conversion and preprocessing |
-| pytest | Automated testing |
+| pytest / unittest | Automated testing |
 | Git and GitHub | Version control and project collaboration |
 | VS Code | Development environment |
 
-**Planned integration:** Streamlit for the user interface, along with emotion recognition and conversational memory modules.
+**Integrated modules:** Streamlit interface (`app.py`), conversational memory (`memory/`), medicine and daily routine reminders (`reminders/`), and lightweight text emotion recognition (`emotion/`).
 
 ## 6. Work Completed So Far
 
@@ -126,6 +127,15 @@ The Gemini integration and the updated `.gitignore` have been committed and push
 
 The `.gitignore` excludes virtual environments, local audio recordings, generated voice files, model checkpoints, environment files, and other local development artifacts from normal Git tracking.
 
+### 6.8 Conversational Memory, Reminders, and Streamlit Interface
+
+The companion application layer has been implemented with local privacy-first persistence:
+
+- **Conversational Memory (`memory/store.py`):** Stores consented personal/family memories and recent conversation turns locally in JSON, retrieving relevant context for Clara's replies and providing clear/reset controls.
+- **Medicine & Daily Routine Reminders (`reminders/manager.py`):** Allows caregivers to schedule recurring or one-time reminders for medicines, meals, hydration, walks, and appointments, with due/upcoming status tracking, **Done** acknowledgement, **Snooze (+15m)**, and gentle prompt cues.
+- **Lightweight Emotion Recognition (`emotion/detector.py`):** Detects common dementia-care emotional states (`confused`, `anxious`, `lonely`, `sad`, `frustrated`, `happy`, `calm`) from user messages, with optional manual override in the UI.
+- **Streamlit Interface (`app.py`):** Provides an accessible companion chat view with quick-tap prompts, due reminder banners, caregiver tabs for scheduling reminders and managing memories, explicit voice-cloning consent controls, and a clear safety notice.
+
 ## 7. Project Structure
 
 The main files currently identified in the repository include:
@@ -134,15 +144,35 @@ The main files currently identified in the repository include:
 MINI-PROJECT/
 ├── README.md
 ├── requirements.txt
+├── app.py
 ├── dialogue/
 │   ├── __init__.py
 │   └── generator.py
+├── emotion/
+│   ├── __init__.py
+│   └── detector.py
+├── memory/
+│   ├── __init__.py
+│   └── store.py
+├── reminders/
+│   ├── __init__.py
+│   └── manager.py
 ├── voice/
 │   ├── __init__.py
 │   └── synthesizer.py
 ├── tests/
-│   └── test_dialogue.py
+│   ├── test_dialogue.py
+│   ├── test_dialogue_reminders.py
+│   ├── test_emotion.py
+│   ├── test_memory.py
+│   └── test_reminders.py
 └── .gitignore
+```
+
+Run the Streamlit app locally with:
+
+```bash
+streamlit run app.py
 ```
 
 Local development scripts such as `check_gemini_manual.py` and `test_xtts.py` are also being used during development. They are not part of the committed project structure listed above.
@@ -164,15 +194,13 @@ For security, API keys, personal voice recordings, and generated audio samples s
 
 The project is still under development. The following work remains incomplete or requires further validation:
 
-- Integrating emotion recognition with the dialogue and voice modules.
-- Connecting Gemini dialogue generation and XTTS-v2 in one end-to-end workflow.
-- Completing the Streamlit user interface.
-- Implementing and validating conversational memory.
+- Upgrading lightweight text-based emotion detection to an audio/multimodal emotion recognition model.
+- Connecting Gemini dialogue generation and XTTS-v2 in a single unified environment without separate virtual environments.
 - Improving voice naturalness, pronunciation, and similarity to the reference speaker.
 - Testing different emotional speaking styles and prosody.
 - Evaluating generated speech using a structured listening test and Mean Opinion Score (MOS).
 - Testing the system with a wider range of messages, emotions, and failure scenarios.
-- Conducting usability and safety evaluation before any real-world care deployment.
+- Conducting usability and safety evaluation with real users and caregivers before any real-world care deployment.
 
 ## 10. Voice Personalization, Consent, and Safety
 
@@ -212,4 +240,4 @@ The complete system, voice quality, and care-related effectiveness still require
 
 **Project Status:** In Development
 
-**Current Focus:** Gemini dialogue generation completed and tested; XTTS-v2 Hindi speech generation tested separately; end-to-end integration and remaining modules pending.
+**Current Focus:** Dialogue generation, conversational memory, medicine/daily-routine reminders, lightweight emotion detection, and the Streamlit interface are implemented; XTTS-v2 Hindi speech generation has been tested separately and evaluation/voice integration improvements continue.
